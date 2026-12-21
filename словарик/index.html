@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Словарник - тетрадь для изучения языков</title>
+    <meta
+      name="description"
+      content="Простое приложение для запоминания иностранных слов: карточки, проверка правописания и собственный словарь в браузере."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=PT+Mono&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <button type="button" class="brand" data-nav="home">Словарник</button>
+
+        <nav class="nav-links" aria-label="Основная навигация">
+          <button type="button" class="nav-link active" data-nav="home">
+            Главная
+          </button>
+          <button type="button" class="nav-link" data-nav="cards">
+            Карточки
+          </button>
+          <button type="button" class="nav-link" data-nav="quiz">
+            Тренажёр
+          </button>
+          <button type="button" class="nav-link" data-nav="dictionary">
+            Словарь
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn btn-primary desktop-only"
+            data-nav="cards"
+          >
+            Начать урок
+          </button>
+          <button
+            type="button"
+            id="menu-toggle"
+            class="btn btn-secondary mobile-only"
+            aria-expanded="false"
+            aria-label="Открыть меню"
+          >
+            Меню
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobile-nav"
+        class="mobile-nav hidden"
+        aria-label="Мобильная навигация"
+      >
+        <button type="button" class="mobile-nav-link" data-nav="home">
+          Главная
+        </button>
+        <button type="button" class="mobile-nav-link" data-nav="cards">
+          Карточки
+        </button>
+        <button type="button" class="mobile-nav-link" data-nav="quiz">
+          Тренажёр
+        </button>
+        <button type="button" class="mobile-nav-link" data-nav="dictionary">
+          Словарь
+        </button>
+        <button type="button" class="btn btn-primary full-width" data-nav="cards">
+          Начать урок
+        </button>
+      </nav>
+    </header>
+
+    <main class="container main-content">
+      <!-- Главная -->
+      <section id="page-home" class="page">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <div>
+              <p class="kicker">Английский / Немецкий / Испанский</p>
+              <h1 class="hero-title">
+                Тетрадь для ежедневной практики слов и фраз
+              </h1>
+              <p class="hero-text">
+                Повторяйте базовую лексику по карточкам, проверяйте написание в
+                тренажёре и пополняйте собственный словарь. Все ответы и новые
+                записи сохраняются прямо в браузере без регистрации.
+              </p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" data-nav="cards">
+                  Открыть карточки
+                </button>
+                <button type="button" class="btn btn-secondary" data-nav="quiz">
+                  Перейти к тренажёру
+                </button>
+              </div>
+            </div>
+
+            <dl class="stats-row">
+              <div>
+                <dt>Всего в базе</dt>
+                <dd id="stat-total">0</dd>
+              </div>
+              <div>
+                <dt>Выучено</dt>
+                <dd id="stat-learned" class="text-green">0</dd>
+              </div>
+              <div>
+                <dt>Точность</dt>
+                <dd id="stat-accuracy">0%</dd>
+              </div>
+              <div>
+                <dt>Дней подряд</dt>
+                <dd id="stat-streak">0</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="demo-card">
+            <div class="demo-head">
+              <span class="demo-label">Живое демо: быстрая карточка</span>
+              <div
+                class="seg-group"
+                role="group"
+                aria-label="Выбор языка для демо"
+                id="demo-lang-group"
+              ></div>
+            </div>
+
+            <div class="demo-body">
+              <p class="meta-line" id="demo-meta"></p>
+              <p class="demo-word" id="demo-word"></p>
+              <p class="transcription" id="demo-transcription"></p>
+
+              <div class="mt-16">
+                <button
+                  type="button"
+                  id="demo-speak-btn"
+                  class="btn btn-small"
+                >
+                  Озвучить слово
+                </button>
+                <p id="demo-speech-notice" class="error-text small hidden"></p>
+              </div>
+
+              <div id="demo-answer" class="answer-block hidden">
+                <p class="small-label">Перевод</p>
+                <p id="demo-translation" class="translation-text"></p>
+                <p id="demo-example" class="example-text"></p>
+                <p id="demo-example-ru" class="muted-text small"></p>
+              </div>
+            </div>
+
+            <div class="card-foot">
+              <button
+                type="button"
+                id="demo-flip-btn"
+                class="btn btn-primary full-width"
+              >
+                Показать перевод
+              </button>
+              <div id="demo-rate-row" class="two-cols hidden">
+                <button
+                  type="button"
+                  id="demo-wrong-btn"
+                  class="btn btn-danger-outline"
+                >
+                  Повторить
+                </button>
+                <button type="button" id="demo-right-btn" class="btn btn-green">
+                  Знаю
+                </button>
+              </div>
+              <p class="hint-text">
+                Ответ сразу записывается в статистику. Слово считается выученным
+                после двух верных ответов подряд.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Доступные словари</h2>
+            <button type="button" class="text-link" data-nav="dictionary">
+              Открыть общий список слов
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Язык</th>
+                  <th>Уровень</th>
+                  <th>Примечание</th>
+                  <th>Прогресс</th>
+                  <th class="align-right">Действие</th>
+                </tr>
+              </thead>
+              <tbody id="home-lang-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-block border-top-strong">
+          <h2>Как устроены занятия</h2>
+          <div class="guide-grid">
+            <div class="guide-item">
+              <h3>01. Просмотр карточек</h3>
+              <p>
+                Сначала вы видите только иностранное слово, тему и транскрипцию.
+                Перевод и пример в предложении открываются по кнопке или
+                клавише Пробел.
+              </p>
+            </div>
+            <div class="guide-item">
+              <h3>02. Проверка в тренажёре</h3>
+              <p>
+                В тренажёре доступны два режима: ручной ввод слова и выбор
+                перевода из четырёх вариантов. Для немецкого и испанского можно
+                вводить существительные без артикля.
+              </p>
+            </div>
+            <div class="guide-item">
+              <h3>03. Свой список терминов</h3>
+              <p>
+                В разделе «Словарь» удобно добавлять слова из учебных текстов,
+                лекций или фильмов. Новые записи сразу попадают в карточки и
+                тренажёр выбранного языка.
+              </p>
+            </div>
+            <div class="guide-item">
+              <h3>04. Хранение без аккаунта</h3>
+              <p>
+                Весь прогресс записан локально в localStorage браузера. При
+                необходимости базу можно выгрузить в файл JSON и перенести на
+                другой компьютер.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Карточки -->
+      <section id="page-cards" class="page narrow hidden">
+        <div class="page-head">
+          <h1>Карточки для повторения</h1>
+          <p class="muted-text">
+            Выберите язык и тему. Слово переходит в раздел выученных после двух
+            подтверждений подряд.
+          </p>
+
+          <div class="controls-grid">
+            <div>
+              <span class="field-label">Язык</span>
+              <div
+                class="seg-group full-seg"
+                id="cards-lang-group"
+                role="group"
+                aria-label="Выбор языка для карточек"
+              ></div>
+            </div>
+
+            <div>
+              <label for="cards-topic" class="field-label">Тема</label>
+              <select id="cards-topic" class="field-input"></select>
+            </div>
+
+            <div>
+              <label for="cards-status" class="field-label">Показывать</label>
+              <select id="cards-status" class="field-input">
+                <option value="review">К повтору (новые и в работе)</option>
+                <option value="all">Все слова языка</option>
+                <option value="learned">Только выученные</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="session-bar">
+          <span id="cards-counter">Карточка 1 из 12</span>
+          <span id="cards-score">Помню: 0 / Не помню: 0</span>
+        </div>
+
+        <div id="cards-skeleton" class="study-card hidden" role="status">
+          <div class="skeleton-bar w-30"></div>
+          <div class="skeleton-bar h-big w-60 mt-28"></div>
+          <div class="skeleton-bar w-35 mt-12"></div>
+          <div class="skeleton-bar h-btn w-40 mt-36"></div>
+        </div>
+
+        <div id="cards-stage" class="study-card">
+          <div class="stage-top">
+            <span class="meta-line" id="cards-meta"></span>
+            <button type="button" id="cards-speak-btn" class="btn btn-small">
+              Озвучить
+            </button>
+          </div>
+          <p id="cards-speech-error" class="error-text small hidden"></p>
+
+          <div class="stage-body">
+            <p id="cards-word" class="stage-word"></p>
+            <p id="cards-transcription" class="transcription"></p>
+
+            <div id="cards-answer" class="answer-block hidden">
+              <p class="small-label">Перевод</p>
+              <p id="cards-translation" class="translation-text large"></p>
+              <p class="small-label mt-20">Пример в предложении</p>
+              <p id="cards-example" class="example-text"></p>
+              <p id="cards-example-ru" class="muted-text small"></p>
+              <p id="cards-note" class="note-line hidden"></p>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <button type="button" id="cards-flip-btn" class="btn btn-primary">
+              Показать перевод
+            </button>
+            <div id="cards-rate-row" class="btn-row hidden">
+              <button
+                type="button"
+                id="cards-wrong-btn"
+                class="btn btn-danger-outline"
+              >
+                Не помню (1)
+              </button>
+              <button type="button" id="cards-right-btn" class="btn btn-green">
+                Помню (2)
+              </button>
+            </div>
+            <p class="hint-text">
+              Клавиши: Пробел открывает или скрывает перевод, 1 отмечает «Не
+              помню», 2 отмечает «Помню».
+            </p>
+          </div>
+        </div>
+
+        <div id="cards-empty" class="empty-box hidden">
+          <h2>По этому фильтру нет карточек</h2>
+          <p class="muted-text">
+            В выбранной категории нет слов к повторению. Можно показать все
+            слова языка для закрепления.
+          </p>
+          <button
+            type="button"
+            id="cards-reset-filter"
+            class="btn btn-primary mt-16"
+          >
+            Показать все слова языка
+          </button>
+        </div>
+      </section>
+
+      <!-- Тренажёр -->
+      <section id="page-quiz" class="page narrow hidden">
+        <div class="page-head">
+          <h1>Тренажёр проверки слов</h1>
+          <p class="muted-text">
+            Серия из шести вопросов. В режиме ввода проверяется правописание, в
+            режиме выбора нужно указать верный перевод.
+          </p>
+
+          <div class="controls-grid">
+            <div>
+              <span class="field-label">Язык</span>
+              <div
+                class="seg-group full-seg"
+                id="quiz-lang-group"
+                role="group"
+                aria-label="Выбор языка для тренажёра"
+              ></div>
+            </div>
+
+            <div>
+              <span class="field-label">Режим</span>
+              <div class="seg-group full-seg" id="quiz-mode-group">
+                <button
+                  type="button"
+                  class="seg-btn active"
+                  data-quiz-mode="typing"
+                >
+                  Ввод слова
+                </button>
+                <button type="button" class="seg-btn" data-quiz-mode="choice">
+                  Выбор ответа
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="quiz-topic" class="field-label">Тема</label>
+              <select id="quiz-topic" class="field-input"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-empty" class="empty-box hidden">
+          <h2>Недостаточно слов для проверки</h2>
+          <p class="muted-text">
+            Выберите «Все темы» или добавьте слова в выбранный раздел.
+          </p>
+          <button
+            type="button"
+            id="quiz-reset-topic"
+            class="btn btn-primary mt-16"
+          >
+            Сбросить тему
+          </button>
+        </div>
+
+        <div id="quiz-stage-wrap">
+          <div class="session-bar">
+            <span id="quiz-counter">Вопрос 1 из 6</span>
+            <span id="quiz-score">Верно: 0 из 0</span>
+          </div>
+
+          <div class="study-card">
+            <div class="stage-top">
+              <span class="meta-line" id="quiz-meta"></span>
+              <button
+                type="button"
+                id="quiz-speak-btn"
+                class="btn btn-small hidden"
+              >
+                Озвучить
+              </button>
+            </div>
+
+            <div id="quiz-typing-box" class="mt-20">
+              <p id="quiz-typing-prompt" class="muted-text small"></p>
+              <p id="quiz-typing-word" class="stage-word small-word"></p>
+              <p id="quiz-typing-hint" class="muted-text small"></p>
+
+              <form id="quiz-form" class="quiz-form">
+                <label for="quiz-input" class="field-label">Ваш ответ</label>
+                <div class="input-row">
+                  <input
+                    id="quiz-input"
+                    type="text"
+                    autocomplete="off"
+                    class="field-input flex-1"
+                    placeholder="Введите слово или фразу"
+                  />
+                  <button
+                    type="submit"
+                    id="quiz-check-btn"
+                    class="btn btn-primary"
+                  >
+                    Проверить
+                  </button>
+                </div>
+                <p id="quiz-form-error" class="error-text small hidden"></p>
+              </form>
+            </div>
+
+            <div id="quiz-choice-box" class="mt-20 hidden">
+              <p class="muted-text small">
+                Выберите правильный перевод на русский язык:
+              </p>
+              <p id="quiz-choice-word" class="stage-word small-word"></p>
+              <p id="quiz-choice-transcription" class="transcription"></p>
+              <div id="quiz-options" class="options-list"></div>
+            </div>
+
+            <div id="quiz-feedback" class="answer-block hidden">
+              <p id="quiz-feedback-status" class="status-big"></p>
+              <p id="quiz-feedback-right" class="small mt-8"></p>
+              <p
+                id="quiz-feedback-diacritic"
+                class="muted-text small hidden"
+              ></p>
+              <p id="quiz-feedback-example" class="example-text"></p>
+              <button
+                type="button"
+                id="quiz-next-btn"
+                class="btn btn-primary mt-16"
+              >
+                Следующий вопрос
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-results" class="study-card hidden">
+          <div class="section-head border-bottom">
+            <div>
+              <h2>Итоги серии</h2>
+              <p id="quiz-results-summary" class="muted-text small"></p>
+            </div>
+            <button type="button" id="quiz-restart-btn" class="btn btn-primary">
+              Пройти ещё раз
+            </button>
+          </div>
+
+          <div class="table-wrap mt-16">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Слово</th>
+                  <th>Перевод</th>
+                  <th>Ваш ответ</th>
+                  <th>Результат</th>
+                </tr>
+              </thead>
+              <tbody id="quiz-results-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Словарь -->
+      <section id="page-dictionary" class="page hidden">
+        <div class="dict-head">
+          <div>
+            <h1>Словарь</h1>
+            <p class="muted-text">
+              Общий список слов для всех языков. Здесь можно искать записи,
+              менять статус и добавлять свою лексику.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="toggle-add-btn" class="btn btn-primary">
+              Добавить слово
+            </button>
+            <button type="button" id="dict-export-btn" class="btn btn-secondary">
+              Экспорт JSON
+            </button>
+          </div>
+        </div>
+
+        <div id="dict-notice" class="notice-box hidden">
+          <span id="dict-notice-text"></span>
+          <button type="button" id="dict-notice-close" class="text-link small">
+            Закрыть
+          </button>
+        </div>
+
+        <form id="add-word-form" class="form-panel hidden">
+          <h2>Новое слово в словаре</h2>
+          <div class="form-grid">
+            <div>
+              <label for="add-lang" class="field-label">Язык</label>
+              <select id="add-lang" class="field-input"></select>
+            </div>
+            <div>
+              <label for="add-topic" class="field-label">Тема</label>
+              <select id="add-topic" class="field-input"></select>
+            </div>
+            <div>
+              <label for="add-pos" class="field-label">Часть речи</label>
+              <input
+                id="add-pos"
+                type="text"
+                value="существительное"
+                class="field-input"
+              />
+            </div>
+            <div>
+              <label for="add-word" class="field-label">Слово или фраза *</label>
+              <input
+                id="add-word"
+                type="text"
+                placeholder="например: der Tisch"
+                class="field-input"
+              />
+            </div>
+            <div>
+              <label for="add-translation" class="field-label">Перевод *</label>
+              <input
+                id="add-translation"
+                type="text"
+                placeholder="например: стол"
+                class="field-input"
+              />
+            </div>
+            <div>
+              <label for="add-transcription" class="field-label">
+                Транскрипция
+              </label>
+              <input
+                id="add-transcription"
+                type="text"
+                placeholder="[deːɐ̯ tɪʃ]"
+                class="field-input mono"
+              />
+            </div>
+            <div class="span-2">
+              <label for="add-example" class="field-label">
+                Пример предложения
+              </label>
+              <input
+                id="add-example"
+                type="text"
+                placeholder="Der Tisch steht am Fenster."
+                class="field-input"
+              />
+            </div>
+            <div>
+              <label for="add-example-ru" class="field-label">
+                Перевод примера
+              </label>
+              <input
+                id="add-example-ru"
+                type="text"
+                placeholder="Стол стоит у окна."
+                class="field-input"
+              />
+            </div>
+          </div>
+
+          <p id="add-form-error" class="error-text small hidden mt-12"></p>
+
+          <div class="btn-row mt-16">
+            <button type="submit" class="btn btn-primary">
+              Сохранить в словарь
+            </button>
+            <button type="button" id="cancel-add-btn" class="btn btn-secondary">
+              Отмена
+            </button>
+          </div>
+        </form>
+
+        <div class="filter-grid">
+          <div class="filter-search">
+            <label for="dict-search" class="field-label">
+              Поиск по слову, переводу или примеру
+            </label>
+            <input
+              id="dict-search"
+              type="search"
+              placeholder="Например: тетрадь или schedule"
+              class="field-input"
+            />
+          </div>
+          <div>
+            <label for="dict-lang" class="field-label">Язык</label>
+            <select id="dict-lang" class="field-input"></select>
+          </div>
+          <div>
+            <label for="dict-topic" class="field-label">Тема</label>
+            <select id="dict-topic" class="field-input"></select>
+          </div>
+          <div>
+            <label for="dict-status" class="field-label">Статус</label>
+            <select id="dict-status" class="field-input">
+              <option value="all">Все</option>
+              <option value="new">Новое</option>
+              <option value="learning">В работе</option>
+              <option value="learned">Выучено</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="session-bar small">
+          <span id="dict-count">Найдено записей: 0</span>
+          <div id="reset-wrap">
+            <button type="button" id="reset-ask-btn" class="link-danger">
+              Сбросить прогресс изучения
+            </button>
+            <div id="reset-confirm-row" class="confirm-row hidden">
+              <span>Очистить статистику повторений?</span>
+              <button
+                type="button"
+                id="reset-yes-btn"
+                class="btn btn-small btn-danger-fill"
+              >
+                Да, сбросить
+              </button>
+              <button type="button" id="reset-no-btn" class="btn btn-small">
+                Отмена
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dict-skeleton" class="hidden" role="status">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+
+        <div id="dict-empty" class="empty-box hidden">
+          По заданному запросу слова не найдены. Попробуйте очистить поиск или
+          сменить фильтр.
+        </div>
+
+        <div id="dict-table-wrap" class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Слово</th>
+                <th>Перевод</th>
+                <th>Язык и тема</th>
+                <th>Статус</th>
+                <th class="align-right">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="dict-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Оферта и условия -->
+      <section id="page-terms" class="page legal hidden">
+        <button type="button" class="text-link" data-nav="home">
+          Назад на главную
+        </button>
+        <h1 class="mt-20">Оферта и условия использования</h1>
+        <p class="muted-text small mt-8">Редакция от 18 декабря 2026 года</p>
+
+        <div class="legal-body">
+          <div>
+            <h2>1. Общие положения</h2>
+            <p>
+              Сайт «Словарник» является бесплатным учебным проектом для
+              самостоятельного повторения иностранных слов. Настоящая оферта
+              определяет порядок использования материалов, словаря и встроенных
+              тренажёров любым посетителем без регистрации.
+            </p>
+          </div>
+          <div>
+            <h2>2. Стоимость и доступ</h2>
+            <p>
+              Доступ ко всем разделам сайта предоставляется бесплатно и без
+              подписок. На сайте отсутствуют платные тарифы, привязка банковских
+              карт и автоматические списания.
+            </p>
+          </div>
+          <div>
+            <h2>3. Учебные материалы и точность</h2>
+            <p>
+              Примеры, транскрипции и переводы подготовлены для учебной практики
+              базовых уровней A1-B1. Автор проекта не гарантирует полного охвата
+              всех значений слов и рекомендует сверять редкие термины с
+              академическими словарями.
+            </p>
+          </div>
+          <div>
+            <h2>4. Пользовательские записи</h2>
+            <p>
+              Вы можете добавлять собственные слова и примеры в личный словарь.
+              Эти записи доступны только на вашем устройстве и могут быть
+              выгружены в файл JSON или удалены в любой момент.
+            </p>
+          </div>
+          <div>
+            <h2>5. Изменение условий</h2>
+            <p>
+              Текст условий может обновляться вместе с доработкой учебного
+              приложения. Актуальная версия всегда опубликована на этой
+              странице.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-secondary mt-28"
+          data-nav="privacy"
+        >
+          Перейти к политике данных
+        </button>
+      </section>
+
+      <!-- Политика данных -->
+      <section id="page-privacy" class="page legal hidden">
+        <button type="button" class="text-link" data-nav="home">
+          Назад на главную
+        </button>
+        <h1 class="mt-20">Политика обработки данных</h1>
+        <p class="muted-text small mt-8">Редакция от 18 декабря 2026 года</p>
+
+        <div class="legal-body">
+          <div>
+            <h2>1. Какие данные сохраняются</h2>
+            <p>
+              Приложение сохраняет прогресс повторения карточек, точность
+              ответов в тренажёре, дату последнего занятия и слова, которые вы
+              добавили вручную. Имя, почта, телефон и платёжные реквизиты не
+              запрашиваются.
+            </p>
+          </div>
+          <div>
+            <h2>2. Где хранятся данные</h2>
+            <p>
+              Все записи хранятся локально в браузере через механизм
+              localStorage (ключ slovarnik_state_v1). На сторонние серверы
+              статистика изучения не передаётся, рекламные трекеры и счётчики
+              посещаемости не подключены.
+            </p>
+          </div>
+          <div>
+            <h2>3. Озвучивание слов</h2>
+            <p>
+              Кнопка «Озвучить» использует встроенный синтез речи вашего
+              браузера и операционной системы (Web Speech API). Аудиофайлы не
+              записываются и микрофон не запрашивается.
+            </p>
+          </div>
+          <div>
+            <h2>4. Удаление и экспорт</h2>
+            <p>
+              Вы можете в любой момент выгрузить копию своих данных в формате
+              JSON через ссылку в подвале сайта или полностью сбросить прогресс
+              в разделе «Словарь». Также данные удаляются при очистке кэша и
+              хранилища сайта в настройках браузера.
+            </p>
+          </div>
+          <div>
+            <h2>5. Шрифты и внешние ресурсы</h2>
+            <p>
+              Для отображения типографики (Literata, Source Sans 3, PT Mono) при
+              наличии сети могут загружаться файлы шрифтов Google Fonts. При
+              отсутствии доступа к сети браузер использует стандартные системные
+              шрифты.
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary mt-28" data-nav="terms">
+          Перейти к оферте и условиям
+        </button>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong class="serif">Словарник</strong>
+          <span> / Учебный проект, 2026</span>
+        </div>
+        <div class="footer-links">
+          <button type="button" class="footer-link" data-nav="terms">
+            Оферта и условия
+          </button>
+          <button type="button" class="footer-link" data-nav="privacy">
+            Политика данных
+          </button>
+          <button type="button" id="footer-export-btn" class="footer-link">
+            Скачать прогресс (JSON)
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
